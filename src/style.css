@@ -265,11 +265,25 @@ body {
   color: var(--text);
   font-size: 0.9rem;
   line-height: 1.45;
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.recipe-link-text {
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: pointer;
-  text-decoration: none;
+  transform: translateX(0);
+  transition: transform 0.25s ease-out;
+}
+
+.recipe-link.is-scrolling .recipe-link-text {
+  overflow: visible;
+  text-overflow: clip;
+  transform: translateX(var(--scroll-distance, 0px));
+  transition: transform var(--scroll-duration, 2s) linear 0.15s;
 }
 
 .recipe-link:hover {

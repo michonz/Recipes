@@ -233,18 +233,42 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "recipe-link";
-    btn.textContent = recipe.title;
-    btn.title = recipe.title;
     btn.dataset.recipeId = recipe.id;
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "recipe-link-text";
+    textSpan.textContent = recipe.title;
+    btn.appendChild(textSpan);
+
     if (recipe.id === state.activeId) {
       btn.classList.add("active");
     }
+
+    function startScroll() {
+      const overflow = textSpan.scrollWidth - textSpan.clientWidth;
+      if (overflow > 2) {
+        const duration = Math.max(1.2, overflow / 55);
+        btn.style.setProperty("--scroll-distance", `-${overflow + 8}px`);
+        btn.style.setProperty("--scroll-duration", `${duration.toFixed(2)}s`);
+        btn.classList.add("is-scrolling");
+      }
+    }
+
+    function stopScroll() {
+      btn.classList.remove("is-scrolling");
+      btn.style.removeProperty("--scroll-distance");
+      btn.style.removeProperty("--scroll-duration");
+    }
+
+    btn.addEventListener("mouseenter", startScroll);
+    btn.addEventListener("mouseleave", stopScroll);
 
     const isSearching = state.query.trim().length > 0;
     if (!isSearching) {
       btn.draggable = true;
 
       btn.addEventListener("dragstart", (event) => {
+        stopScroll();
         state.draggedId = recipe.id;
         btn.classList.add("dragging");
         if (event.dataTransfer) {
