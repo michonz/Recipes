@@ -346,6 +346,18 @@ body {
   background: var(--hover-bg);
 }
 
+.genre-summary.dragging {
+  opacity: 0.45;
+}
+
+.genre-summary.drag-over-top {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.genre-summary.drag-over-bottom {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 .no-results {
   padding: 16px 12px;
   font-size: 0.88rem;

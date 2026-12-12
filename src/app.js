@@ -2,12 +2,15 @@
   "use strict";
 
   const ORDER_STORAGE_KEY = "recipes_order_v1";
+  const GENRE_ORDER_STORAGE_KEY = "recipes_genre_order_v1";
 
   const state = {
     recipes: [],
     defaultGenres: [],
     recipeOrder: [],
+    genreOrder: [],
     draggedId: null,
+    draggedGenre: null,
     activeId: null,
     query: "",
     openGenres: new Set(),
@@ -133,6 +136,28 @@
     }
   }
 
+  function loadGenreOrder() {
+    try {
+      const raw = localStorage.getItem(GENRE_ORDER_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveGenreOrder() {
+    try {
+      localStorage.setItem(
+        GENRE_ORDER_STORAGE_KEY,
+        JSON.stringify(state.genreOrder)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   function getOrderedGenres(recipes) {
     const present = new Set();
     for (const r of recipes) {
@@ -142,6 +167,13 @@
     }
 
     const ordered = [];
+    for (const g of state.genreOrder) {
+      if (present.has(g)) {
+        ordered.push(g);
+        present.delete(g);
+      }
+    }
+
     for (const g of state.defaultGenres) {
       if (present.has(g)) {
         ordered.push(g);
@@ -151,6 +183,25 @@
 
     const extras = [...present].sort((a, b) => a.localeCompare(b, "ja"));
     return [...ordered, ...extras];
+  }
+
+  function moveGenreRelative(draggedGenre, targetGenre, placeAfter) {
+    if (!draggedGenre || !targetGenre || draggedGenre === targetGenre) return;
+
+    const currentOrder = getOrderedGenres(state.recipes);
+    const filtered = currentOrder.filter((item) => item !== draggedGenre);
+    const targetIndex = filtered.indexOf(targetGenre);
+    if (targetIndex === -1) return;
+
+    const insertIndex = placeAfter ? targetIndex + 1 : targetIndex;
+    filtered.splice(insertIndex, 0, draggedGenre);
+    state.genreOrder = filtered;
+    saveGenreOrder();
+
+    renderSidebar();
+    if (!els.homeView.hidden) {
+      renderHome();
+    }
   }
 
   function filterRecipes(query) {
@@ -171,9 +222,9 @@
   }
 
   function clearDragClasses() {
-    const buttons = els.sidebar.querySelectorAll(".recipe-link");
-    for (const btn of buttons) {
-      btn.classList.remove("dragging", "drag-over-top", "drag-over-bottom");
+    const items = els.sidebar.querySelectorAll(".recipe-link, .genre-summary");
+    for (const el of items) {
+      el.classList.remove("dragging", "drag-over-top", "drag-over-bottom");
     }
   }
 
@@ -290,6 +341,52 @@
 
       summary.appendChild(labelSpan);
       summary.appendChild(countSpan);
+
+      if (!isSearching) {
+        summary.draggable = true;
+
+        summary.addEventListener("dragstart", (event) => {
+          event.stopPropagation();
+          state.draggedGenre = genre;
+          summary.classList.add("dragging");
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", genre);
+          }
+        });
+
+        summary.addEventListener("dragover", (event) => {
+          if (!state.draggedGenre || state.draggedGenre === genre) return;
+          event.preventDefault();
+          if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = "move";
+          }
+          const rect = summary.getBoundingClientRect();
+          const isBottom = event.clientY > rect.top + rect.height / 2;
+          summary.classList.toggle("drag-over-top", !isBottom);
+          summary.classList.toggle("drag-over-bottom", isBottom);
+        });
+
+        summary.addEventListener("dragleave", () => {
+          summary.classList.remove("drag-over-top", "drag-over-bottom");
+        });
+
+        summary.addEventListener("drop", (event) => {
+          if (!state.draggedGenre) return;
+          event.preventDefault();
+          const draggedGenre = state.draggedGenre;
+          const rect = summary.getBoundingClientRect();
+          const placeAfter = event.clientY > rect.top + rect.height / 2;
+          clearDragClasses();
+          state.draggedGenre = null;
+          moveGenreRelative(draggedGenre, genre, placeAfter);
+        });
+
+        summary.addEventListener("dragend", () => {
+          state.draggedGenre = null;
+          clearDragClasses();
+        });
+      }
 
       const ul = document.createElement("ul");
       ul.className = "recipe-list";
@@ -533,6 +630,7 @@
         : [];
       state.recipes = Array.isArray(data.recipes) ? data.recipes : [];
       state.recipeOrder = loadOrder();
+      state.genreOrder = loadGenreOrder();
       syncOrderWithRecipes();
 
       renderSidebar();
