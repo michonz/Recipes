@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipes - マイレシピ帳</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="mobile-header">
+    <button
+      id="menu-open-btn"
+      class="icon-btn"
+      type="button"
+      aria-label="メニューを開く"
+      aria-controls="sidebar"
+      aria-expanded="false"
+    >
+      <span class="hamburger" aria-hidden="true"></span>
+    </button>
+    <span class="mobile-title">Recipes</span>
+  </header>
+
+  <div id="overlay" class="overlay" hidden></div>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="レシピメニュー">
+      <div class="sidebar-header">
+        <a href="#top" id="home-link" class="brand">Recipes</a>
+        <button
+          id="menu-close-btn"
+          class="icon-btn mobile-only"
+          type="button"
+          aria-label="メニューを閉じる"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="料理名・材料で検索..."
+          aria-label="レシピを検索"
+          autocomplete="off"
+        >
+        <button
+          id="search-clear-btn"
+          class="search-clear"
+          type="button"
+          aria-label="検索をクリア"
+          hidden
+        >
+          ✕
+        </button>
+      </div>
+
+      <nav class="nav-scroll">
+        <details id="accordion-all" class="accordion" open>
+          <summary class="accordion-summary">
+            <span>レシピ</span>
+            <span id="all-count" class="count-badge">0</span>
+          </summary>
+          <ul id="all-recipe-list" class="recipe-list"></ul>
+        </details>
+
+        <details id="accordion-genres" class="accordion" open>
+          <summary class="accordion-summary">
+            <span>ジャンル</span>
+            <span id="genre-count" class="count-badge">0</span>
+          </summary>
+          <div id="genre-list" class="genre-groups"></div>
+        </details>
+
+        <p id="no-results" class="no-results" hidden>
+          一致するレシピが見つかりません
+        </p>
+      </nav>
+    </aside>
+
+    <main id="content" class="content" tabindex="-1">
+      <article id="recipe-view" class="recipe-article" hidden>
+        <header class="recipe-header">
+          <h1 id="recipe-title" class="recipe-title"></h1>
+          <div id="recipe-genres" class="genre-tags"></div>
+        </header>
+        <div id="recipe-body" class="recipe-body"></div>
+      </article>
+
+      <section id="empty-state" class="empty-state">
+        <p>左のメニューからレシピを選んでください。</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
