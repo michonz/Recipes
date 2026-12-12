@@ -1,9 +1,13 @@
 (() => {
   "use strict";
 
+  const ORDER_STORAGE_KEY = "recipes_order_v1";
+
   const state = {
     recipes: [],
     defaultGenres: [],
+    recipeOrder: [],
+    draggedId: null,
     activeId: null,
     query: "",
     openGenres: new Set(),
@@ -57,6 +61,78 @@
     return [...list].sort((a, b) => a.title.localeCompare(b.title, "ja"));
   }
 
+  function loadOrder() {
+    try {
+      const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveOrder() {
+    try {
+      localStorage.setItem(
+        ORDER_STORAGE_KEY,
+        JSON.stringify(state.recipeOrder)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function syncOrderWithRecipes() {
+    const validIds = new Set(state.recipes.map((r) => r.id));
+    const nextOrder = state.recipeOrder.filter((id) => validIds.has(id));
+    const seen = new Set(nextOrder);
+
+    for (const recipe of sortRecipesJa(state.recipes)) {
+      if (!seen.has(recipe.id)) {
+        nextOrder.push(recipe.id);
+        seen.add(recipe.id);
+      }
+    }
+
+    state.recipeOrder = nextOrder;
+  }
+
+  function sortRecipesByOrder(list) {
+    const pos = new Map();
+    state.recipeOrder.forEach((id, index) => pos.set(id, index));
+
+    return [...list].sort((a, b) => {
+      const ia = pos.has(a.id) ? pos.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const ib = pos.has(b.id) ? pos.get(b.id) : Number.MAX_SAFE_INTEGER;
+      if (ia !== ib) return ia - ib;
+      return a.title.localeCompare(b.title, "ja");
+    });
+  }
+
+  function moveRecipeToTop(id) {
+    state.recipeOrder = [id, ...state.recipeOrder.filter((item) => item !== id)];
+    saveOrder();
+  }
+
+  function moveRecipeRelative(draggedId, targetId, placeAfter) {
+    if (!draggedId || !targetId || draggedId === targetId) return;
+
+    const filtered = state.recipeOrder.filter((item) => item !== draggedId);
+    const targetIndex = filtered.indexOf(targetId);
+    if (targetIndex === -1) return;
+
+    const insertIndex = placeAfter ? targetIndex + 1 : targetIndex;
+    filtered.splice(insertIndex, 0, draggedId);
+    state.recipeOrder = filtered;
+    saveOrder();
+
+    renderSidebar();
+    if (!els.homeView.hidden) {
+      renderHome();
+    }
+  }
+
   function getOrderedGenres(recipes) {
     const present = new Set();
     for (const r of recipes) {
@@ -94,6 +170,13 @@
     });
   }
 
+  function clearDragClasses() {
+    const buttons = els.sidebar.querySelectorAll(".recipe-link");
+    for (const btn of buttons) {
+      btn.classList.remove("dragging", "drag-over-top", "drag-over-bottom");
+    }
+  }
+
   function createRecipeButton(recipe) {
     const li = document.createElement("li");
     const btn = document.createElement("button");
@@ -104,15 +187,63 @@
     if (recipe.id === state.activeId) {
       btn.classList.add("active");
     }
+
+    const isSearching = state.query.trim().length > 0;
+    if (!isSearching) {
+      btn.draggable = true;
+
+      btn.addEventListener("dragstart", (event) => {
+        state.draggedId = recipe.id;
+        btn.classList.add("dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", recipe.id);
+        }
+      });
+
+      btn.addEventListener("dragover", (event) => {
+        if (!state.draggedId || state.draggedId === recipe.id) return;
+        event.preventDefault();
+        if (event.dataTransfer) {
+          event.dataTransfer.dropEffect = "move";
+        }
+        const rect = btn.getBoundingClientRect();
+        const isBottom = event.clientY > rect.top + rect.height / 2;
+        btn.classList.toggle("drag-over-top", !isBottom);
+        btn.classList.toggle("drag-over-bottom", isBottom);
+      });
+
+      btn.addEventListener("dragleave", () => {
+        btn.classList.remove("drag-over-top", "drag-over-bottom");
+      });
+
+      btn.addEventListener("drop", (event) => {
+        event.preventDefault();
+        const draggedId =
+          state.draggedId ||
+          (event.dataTransfer ? event.dataTransfer.getData("text/plain") : "");
+        const rect = btn.getBoundingClientRect();
+        const placeAfter = event.clientY > rect.top + rect.height / 2;
+        clearDragClasses();
+        state.draggedId = null;
+        moveRecipeRelative(draggedId, recipe.id, placeAfter);
+      });
+
+      btn.addEventListener("dragend", () => {
+        state.draggedId = null;
+        clearDragClasses();
+      });
+    }
+
     btn.addEventListener("click", () => {
-      selectRecipe(recipe.id, true);
+      selectRecipe(recipe.id, true, true);
     });
     li.appendChild(btn);
     return li;
   }
 
   function renderSidebar() {
-    const filtered = sortRecipesJa(filterRecipes(state.query));
+    const filtered = sortRecipesByOrder(filterRecipes(state.query));
     const isSearching = state.query.trim().length > 0;
 
     // All recipes list
@@ -187,7 +318,7 @@
   }
 
   function renderHome() {
-    const sorted = sortRecipesJa(state.recipes);
+    const sorted = sortRecipesByOrder(state.recipes);
     const genres = getOrderedGenres(sorted);
 
     els.homeSummary.textContent = `全 ${sorted.length} 品・${genres.length} ジャンル`;
@@ -214,7 +345,7 @@
       btn.type = "button";
       btn.className = "home-recipe-btn";
       btn.addEventListener("click", () => {
-        selectRecipe(recipe.id, true);
+        selectRecipe(recipe.id, true, true);
       });
 
       const nameSpan = document.createElement("span");
@@ -307,13 +438,18 @@
     }
   }
 
-  function selectRecipe(id, updateHash) {
+  function selectRecipe(id, updateHash, promote = false) {
     const recipe = state.recipes.find((r) => r.id === id);
     if (!recipe) return;
 
     state.activeId = recipe.id;
+    if (promote) {
+      moveRecipeToTop(recipe.id);
+      renderSidebar();
+    } else {
+      updateActiveHighlight();
+    }
     renderRecipe(recipe);
-    updateActiveHighlight();
 
     if (updateHash) {
       const nextHash = `#${encodeURIComponent(recipe.id)}`;
@@ -396,6 +532,8 @@
         ? data.defaultGenres
         : [];
       state.recipes = Array.isArray(data.recipes) ? data.recipes : [];
+      state.recipeOrder = loadOrder();
+      syncOrderWithRecipes();
 
       renderSidebar();
 

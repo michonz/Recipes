@@ -279,6 +279,18 @@ body {
   font-weight: 600;
 }
 
+.recipe-link.dragging {
+  opacity: 0.45;
+}
+
+.recipe-link.drag-over-top {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.recipe-link.drag-over-bottom {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 /* Nested genre accordions */
 .genre-groups {
   padding-left: 10px;
