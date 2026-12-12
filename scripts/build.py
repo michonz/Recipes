@@ -149,15 +149,17 @@ def strip_task_prefix(text: str) -> str:
 
 
 def format_unordered_item(item_text: str) -> str:
-    """Style the ingredient name before `:` / `：` with a subtle bold span."""
+    """Format `ingredient: amount` items into left/right aligned spans."""
     match = re.match(r"^([^:\[\]`]+?)(?:(:)\s+|(：)\s*)(.+)$", item_text)
     if match:
         name = match.group(1).strip()
-        sep = match.group(2) or match.group(3)
-        rest = match.group(4)
-        if sep == ":":
-            return f'<span class="ingredient-name">{format_inline(name)}</span>: {format_inline(rest)}'
-        return f'<span class="ingredient-name">{format_inline(name)}</span>：{format_inline(rest)}'
+        rest = match.group(4).strip()
+        return (
+            '<span class="ingredient-row">'
+            f'<span class="ingredient-name">{format_inline(name)}</span>'
+            f'<span class="ingredient-amount">{format_inline(rest)}</span>'
+            "</span>"
+        )
     return format_inline(item_text)
 
 

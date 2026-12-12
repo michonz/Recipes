@@ -484,8 +484,26 @@ body {
   line-height: 1.8;
 }
 
+.recipe-body .ingredient-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 380px;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--border);
+}
+
 .recipe-body .ingredient-name {
   font-weight: 600;
+  color: var(--text);
+}
+
+.recipe-body .ingredient-amount {
+  color: var(--accent);
+  font-weight: 500;
+  text-align: right;
+  max-width: 55%;
 }
 
 /* Steps / Ordered list: 2-space indent, wrapped lines align with first line text */
