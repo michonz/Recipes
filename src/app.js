@@ -234,6 +234,7 @@
     btn.type = "button";
     btn.className = "recipe-link";
     btn.textContent = recipe.title;
+    btn.title = recipe.title;
     btn.dataset.recipeId = recipe.id;
     if (recipe.id === state.activeId) {
       btn.classList.add("active");

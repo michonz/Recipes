@@ -265,6 +265,9 @@ body {
   color: var(--text);
   font-size: 0.9rem;
   line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   text-decoration: none;
 }
