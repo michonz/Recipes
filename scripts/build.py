@@ -8,6 +8,7 @@ Uses only the Python standard library.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -269,6 +270,19 @@ def build() -> None:
                 shutil.copytree(item, dest)
             else:
                 shutil.copy2(item, dest)
+
+    # Append content hashes to CSS/JS URLs in index.html to prevent stale browser cache
+    index_path = DIST_DIR / "index.html"
+    if index_path.exists():
+        index_html = index_path.read_text(encoding="utf-8")
+        for asset in ("style.css", "app.js"):
+            asset_path = DIST_DIR / asset
+            if asset_path.exists():
+                digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:8]
+                index_html = index_html.replace(
+                    f"./{asset}", f"./{asset}?v={digest}"
+                )
+        index_path.write_text(index_html, encoding="utf-8")
 
     recipes: list[dict[str, object]] = []
     if RECIPES_DIR.exists():

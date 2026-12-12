@@ -489,6 +489,7 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
   max-width: 380px;
   padding: 3px 0;
   border-bottom: 1px dotted var(--border);
