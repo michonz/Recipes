@@ -121,7 +121,7 @@ body {
 }
 
 .brand {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--text);
@@ -219,6 +219,19 @@ body {
 
 .accordion[open] > .accordion-summary {
   border-color: #d6c8b8;
+}
+
+.accordion-summary::after {
+  content: "▸";
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.accordion[open] > .accordion-summary::after {
+  transform: rotate(90deg);
 }
 
 .count-badge {
@@ -599,7 +612,7 @@ body {
 
   .mobile-title {
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     color: var(--text);
     text-decoration: none;
   }
