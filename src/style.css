@@ -484,6 +484,10 @@ body {
   line-height: 1.8;
 }
 
+.recipe-body .ingredient-name {
+  font-weight: 600;
+}
+
 /* Steps / Ordered list: 2-space indent, wrapped lines align with first line text */
 .recipe-body ol {
   list-style: none;

@@ -148,6 +148,19 @@ def strip_task_prefix(text: str) -> str:
     return re.sub(r"^\[[ xX]\]\s+", "", text)
 
 
+def format_unordered_item(item_text: str) -> str:
+    """Style the ingredient name before `:` / `：` with a subtle bold span."""
+    match = re.match(r"^([^:\[\]`]+?)(?:(:)\s+|(：)\s*)(.+)$", item_text)
+    if match:
+        name = match.group(1).strip()
+        sep = match.group(2) or match.group(3)
+        rest = match.group(4)
+        if sep == ":":
+            return f'<span class="ingredient-name">{format_inline(name)}</span>: {format_inline(rest)}'
+        return f'<span class="ingredient-name">{format_inline(name)}</span>：{format_inline(rest)}'
+    return format_inline(item_text)
+
+
 def markdown_to_html(md: str) -> str:
     """Convert Markdown text into HTML without rendering checkboxes."""
     lines = md.replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -194,7 +207,7 @@ def markdown_to_html(md: str) -> str:
             while i < n and re.match(r"^[-*]\s+.+$", lines[i].strip()):
                 item_text = re.sub(r"^[-*]\s+", "", lines[i].strip())
                 item_text = strip_task_prefix(item_text)
-                items.append(f"<li>{format_inline(item_text)}</li>")
+                items.append(f"<li>{format_unordered_item(item_text)}</li>")
                 i += 1
             out.append(f"<ul>\n{chr(10).join(items)}\n</ul>")
             continue
