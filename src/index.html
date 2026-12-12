@@ -18,7 +18,7 @@
     >
       <span class="hamburger" aria-hidden="true"></span>
     </button>
-    <span class="mobile-title">Recipes</span>
+    <a href="#top" id="mobile-home-link" class="mobile-title">Recipes</a>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -88,9 +88,24 @@
         <div id="recipe-body" class="recipe-body"></div>
       </article>
 
-      <section id="empty-state" class="empty-state">
-        <p>左のメニューからレシピを選んでください。</p>
+      <section id="home-view" class="home-view" hidden>
+        <header class="home-header">
+          <h1 class="home-title">Recipes</h1>
+          <p id="home-summary" class="home-summary"></p>
+        </header>
+
+        <section class="home-section">
+          <h2>ジャンル</h2>
+          <div id="home-genres" class="home-genres"></div>
+        </section>
+
+        <section class="home-section">
+          <h2>すべてのレシピ</h2>
+          <ul id="home-recipe-list" class="home-recipe-list"></ul>
+        </section>
       </section>
+
+      <p id="error-state" class="empty-state" hidden></p>
     </main>
   </div>
 

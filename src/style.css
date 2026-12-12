@@ -42,10 +42,6 @@ body {
   display: none;
 }
 
-.mobile-only {
-  display: none;
-}
-
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -62,6 +58,11 @@ body {
 
 .icon-btn:hover {
   background: var(--hover-bg);
+}
+
+.mobile-only,
+.icon-btn.mobile-only {
+  display: none;
 }
 
 .hamburger {
@@ -181,38 +182,30 @@ body {
 }
 
 .accordion {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .accordion-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--text);
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(44, 39, 35, 0.04);
   cursor: pointer;
   list-style: none;
   user-select: none;
 }
 
-.accordion-summary::-webkit-details-marker {
+.accordion-summary::-webkit-details-marker,
+.accordion-summary::marker {
   display: none;
-}
-
-.accordion-summary::before {
-  content: "▸";
-  display: inline-block;
-  margin-right: 6px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  transition: transform 0.15s ease;
-}
-
-.accordion[open] > .accordion-summary::before {
-  transform: rotate(90deg);
+  content: "";
 }
 
 .accordion-summary > span:first-child {
@@ -220,7 +213,12 @@ body {
 }
 
 .accordion-summary:hover {
-  background: var(--hover-bg);
+  border-color: #cfc5b8;
+  background: #fcfbf9;
+}
+
+.accordion[open] > .accordion-summary {
+  border-color: #d6c8b8;
 }
 
 .count-badge {
@@ -288,8 +286,10 @@ body {
   user-select: none;
 }
 
-.genre-summary::-webkit-details-marker {
+.genre-summary::-webkit-details-marker,
+.genre-summary::marker {
   display: none;
+  content: "";
 }
 
 .genre-summary::before {
@@ -467,6 +467,112 @@ body {
   min-width: 0;
 }
 
+/* Home View */
+.home-view {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 36px 40px;
+  box-shadow: var(--shadow);
+}
+
+.home-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.home-title {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.home-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.home-section {
+  margin-bottom: 28px;
+}
+
+.home-section:last-child {
+  margin-bottom: 0;
+}
+
+.home-section h2 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.home-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-recipe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-recipe-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.home-recipe-item:last-child {
+  border-bottom: none;
+}
+
+.home-recipe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.98rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-recipe-btn:hover {
+  background: var(--bg);
+}
+
+.home-recipe-name {
+  font-weight: 600;
+}
+
+.home-recipe-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.home-recipe-genre-chip {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
 .empty-state {
   max-width: 720px;
   margin: 48px auto;
@@ -494,9 +600,12 @@ body {
   .mobile-title {
     font-weight: 700;
     font-size: 1.05rem;
+    color: var(--text);
+    text-decoration: none;
   }
 
-  .mobile-only {
+  .mobile-only,
+  .icon-btn.mobile-only {
     display: inline-flex;
   }
 
@@ -520,12 +629,24 @@ body {
     padding: calc(var(--header-height) + 16px) 14px 40px;
   }
 
-  .recipe-article {
+  .recipe-article,
+  .home-view {
     padding: 20px 18px 28px;
     border-radius: 10px;
   }
 
-  .recipe-title {
+  .recipe-title,
+  .home-title {
     font-size: 1.45rem;
+  }
+
+  .home-recipe-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .home-recipe-genres {
+    justify-content: flex-start;
   }
 }

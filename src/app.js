@@ -15,6 +15,7 @@
     menuOpenBtn: document.getElementById("menu-open-btn"),
     menuCloseBtn: document.getElementById("menu-close-btn"),
     homeLink: document.getElementById("home-link"),
+    mobileHomeLink: document.getElementById("mobile-home-link"),
     searchInput: document.getElementById("search-input"),
     searchClearBtn: document.getElementById("search-clear-btn"),
     accordionAll: document.getElementById("accordion-all"),
@@ -29,7 +30,11 @@
     recipeTitle: document.getElementById("recipe-title"),
     recipeGenres: document.getElementById("recipe-genres"),
     recipeBody: document.getElementById("recipe-body"),
-    emptyState: document.getElementById("empty-state"),
+    homeView: document.getElementById("home-view"),
+    homeSummary: document.getElementById("home-summary"),
+    homeGenres: document.getElementById("home-genres"),
+    homeRecipeList: document.getElementById("home-recipe-list"),
+    errorState: document.getElementById("error-state"),
   };
 
   function isMobile() {
@@ -181,15 +186,91 @@
     }
   }
 
+  function renderHome() {
+    const sorted = sortRecipesJa(state.recipes);
+    const genres = getOrderedGenres(sorted);
+
+    els.homeSummary.textContent = `全 ${sorted.length} 品・${genres.length} ジャンル`;
+
+    els.homeGenres.innerHTML = "";
+    for (const genre of genres) {
+      const count = sorted.filter((r) => r.genres.includes(genre)).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "genre-tag";
+      btn.textContent = `${genre} (${count})`;
+      btn.addEventListener("click", () => {
+        focusGenre(genre);
+      });
+      els.homeGenres.appendChild(btn);
+    }
+
+    els.homeRecipeList.innerHTML = "";
+    for (const recipe of sorted) {
+      const li = document.createElement("li");
+      li.className = "home-recipe-item";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "home-recipe-btn";
+      btn.addEventListener("click", () => {
+        selectRecipe(recipe.id, true);
+      });
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "home-recipe-name";
+      nameSpan.textContent = recipe.title;
+
+      const genresSpan = document.createElement("span");
+      genresSpan.className = "home-recipe-genres";
+      for (const genre of recipe.genres) {
+        const chip = document.createElement("span");
+        chip.className = "home-recipe-genre-chip";
+        chip.textContent = genre;
+        genresSpan.appendChild(chip);
+      }
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(genresSpan);
+      li.appendChild(btn);
+      els.homeRecipeList.appendChild(li);
+    }
+  }
+
+  function showHome(updateHash) {
+    state.activeId = null;
+    updateActiveHighlight();
+    renderHome();
+
+    els.recipeView.hidden = true;
+    els.errorState.hidden = true;
+    els.homeView.hidden = false;
+    document.title = "Recipes - マイレシピ帳";
+
+    if (updateHash && window.location.hash) {
+      history.pushState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+
+    if (isMobile()) {
+      closeDrawer();
+    }
+
+    els.content.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
   function renderRecipe(recipe) {
     if (!recipe) {
-      els.recipeView.hidden = true;
-      els.emptyState.hidden = false;
-      document.title = "Recipes - マイレシピ帳";
+      showHome(false);
       return;
     }
 
-    els.emptyState.hidden = true;
+    els.homeView.hidden = true;
+    els.errorState.hidden = true;
     els.recipeView.hidden = false;
     els.recipeTitle.textContent = recipe.title;
     document.title = `${recipe.title} - Recipes`;
@@ -260,6 +341,8 @@
     const id = getIdFromHash();
     if (id && state.recipes.some((r) => r.id === id)) {
       selectRecipe(id, false);
+    } else {
+      showHome(false);
     }
   }
 
@@ -290,10 +373,12 @@
 
     els.homeLink.addEventListener("click", (event) => {
       event.preventDefault();
-      if (state.recipes.length > 0) {
-        const first = sortRecipesJa(state.recipes)[0];
-        selectRecipe(first.id, true);
-      }
+      showHome(true);
+    });
+
+    els.mobileHomeLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      showHome(true);
     });
 
     window.addEventListener("hashchange", handleHashChange);
@@ -315,18 +400,18 @@
       renderSidebar();
 
       const hashId = getIdFromHash();
-      const sorted = sortRecipesJa(state.recipes);
-      const initial =
-        sorted.find((r) => r.id === hashId) || sorted[0] || null;
+      const target = state.recipes.find((r) => r.id === hashId);
 
-      if (initial) {
-        selectRecipe(initial.id, false);
+      if (target) {
+        selectRecipe(target.id, false);
       } else {
-        renderRecipe(null);
+        showHome(false);
       }
     } catch (error) {
-      els.emptyState.innerHTML =
-        "<p>レシピデータの読み込みに失敗しました。</p>";
+      els.homeView.hidden = true;
+      els.recipeView.hidden = true;
+      els.errorState.hidden = false;
+      els.errorState.textContent = "レシピデータの読み込みに失敗しました。";
       console.error("Failed to load recipes.json:", error);
     }
   }
