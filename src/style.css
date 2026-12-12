@@ -221,16 +221,20 @@ body {
   border-color: #d6c8b8;
 }
 
-.accordion-summary::after {
-  content: "▸";
+.accordion-summary::before {
+  content: "";
   display: inline-block;
-  margin-left: 8px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  width: 0;
+  height: 0;
+  margin-right: 10px;
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent var(--text-muted);
   transition: transform 0.15s ease;
+  flex-shrink: 0;
 }
 
-.accordion[open] > .accordion-summary::after {
+.accordion[open] > .accordion-summary::before {
   transform: rotate(90deg);
 }
 
@@ -306,12 +310,16 @@ body {
 }
 
 .genre-summary::before {
-  content: "▸";
+  content: "";
   display: inline-block;
-  margin-right: 6px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  width: 0;
+  height: 0;
+  margin-right: 8px;
+  border-style: solid;
+  border-width: 4.5px 0 4.5px 7.5px;
+  border-color: transparent transparent transparent var(--text-muted);
   transition: transform 0.15s ease;
+  flex-shrink: 0;
 }
 
 .genre-group[open] > .genre-summary::before {
